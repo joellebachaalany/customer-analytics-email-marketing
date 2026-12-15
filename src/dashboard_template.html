@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Analytics Dashboard – Email Marketing</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1c2430;--mu:#5f6b7c;--bd:#e2e6ec;--ac:#2f6fed;--acrgb:47,111,237;--bar:#d9e2f5;--onac:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#14181f;--card:#1d232d;--tx:#e8ecf2;--mu:#98a3b3;--bd:#2c3441;--ac:#6b9bff;--acrgb:107,155,255;--bar:#2b3446;--onac:#0b1220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:16px 24px 0}h1{font-size:20px;margin:0}header p{margin:2px 0 12px;color:var(--mu)}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-block:1px solid var(--bd);padding:10px 24px}
+.fr{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.fr label{display:flex;flex-direction:column;font-size:11px;color:var(--mu);gap:2px}
+select,button{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}
+button{cursor:pointer}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;min-height:28px;font-size:12px;color:var(--mu)}
+.chip{border:1px solid var(--ac);color:var(--ac);background:transparent;border-radius:14px;padding:2px 10px;font-size:12px}
+.chip:hover{background:rgba(var(--acrgb),.1)}
+nav{display:flex;gap:6px;padding:12px 24px 0}main{padding:12px 24px 32px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px}
+.k b{display:block;font-size:22px}.k span{color:var(--mu);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.mb{margin-bottom:12px}
+h3{margin:0 0 8px;font-size:13px;color:var(--mu);font-weight:600}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.hd h3{margin:0}
+.row{display:grid;grid-template-columns:var(--lw,110px) 1fr 120px;gap:8px;align-items:center;margin:2px 0;padding:3px 6px;border-radius:6px;font-size:12px}
+.tr{background:var(--bar);border-radius:4px;height:14px}.tr i{display:block;height:100%;border-radius:4px}
+.row em{font-style:normal;text-align:right;color:var(--mu)}
+.click{cursor:pointer}.click:hover{background:rgba(var(--acrgb),.08)}
+.click:focus-visible{outline:2px solid var(--ac)}
+.sel{outline:2px solid var(--ac);border-radius:6px}.dim{opacity:.4}
+.blk{padding:4px 6px;border-radius:6px;margin:3px 0}
+.blk .l{font-size:12px;margin-bottom:2px}
+.blk .row{padding:0;margin:1px 0;grid-template-columns:70px 1fr 60px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}th{color:var(--mu);font-weight:600}
+td.n,th.n{text-align:right}td.w{white-space:normal;min-width:240px}
+tr.click:hover td{background:rgba(var(--acrgb),.08)}
+tr.sel td{background:rgba(var(--acrgb),.12)}tr.sel{outline:none}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.pill{padding:1px 8px;border-radius:10px;font-size:11px;background:var(--bar)}
+.note{color:var(--mu);font-size:12px;margin:10px 0 0}.hide{display:none}
+.mx{border-collapse:separate;border-spacing:4px}
+.mx th,.mx td{border-bottom:none}
+.mx th{font-size:12px;text-align:center;padding:6px;white-space:nowrap}
+.mx th.rh{text-align:left;color:var(--tx);font-size:13px}
+.mx th.clk:hover{color:var(--ac);background:none}
+.mx th.sel{color:var(--ac);outline:none;text-decoration:underline}
+.mx td{text-align:center;padding:10px 6px;border-radius:8px;border:1px solid transparent}
+.mx td b{display:block;font-size:16px}.mx td small{color:var(--mu);font-size:11px}
+.mx td.cell:hover{border-color:var(--ac)}
+.mx td.cell.sel{outline:2px solid var(--ac)}
+.mx td.tot{color:var(--mu);font-weight:600}
+.lnk{border-color:var(--ac);color:var(--ac);background:transparent}
+.cta{background:var(--ac);color:var(--onac);border-color:var(--ac);font-weight:700;font-size:15px;padding:11px 20px;border-radius:8px;box-shadow:0 3px 10px rgba(var(--acrgb),.4);display:inline-flex;align-items:center;gap:8px}
+.cta:hover{filter:brightness(1.1);box-shadow:0 4px 14px rgba(var(--acrgb),.55)}
+.cta:focus-visible{outline:3px solid rgba(var(--acrgb),.5);outline-offset:2px}
+.cta:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;filter:none}
+.cta svg{width:18px;height:18px;flex:none}
+</style></head><body>
+<header><h1>Customer Analytics – Email Marketing Dashboard</h1>
+<p>Customer base, segments and high-potential targets. Use the filters, or click any bar, row or cell to filter every page.</p></header>
+<div class="bar"><div class="fr" id="fr"></div><div class="chips" id="chips"></div></div>
+<nav id="tabs"></nav>
+<main>
+<section id="p0"><div class="kpis" id="kpis"></div>
+<div class="grid"><div class="card"><h3>Customers by age group</h3><div id="c_age"></div></div>
+<div class="card"><h3>Customers by region</h3><div id="c_reg"></div></div>
+<div class="card"><h3>Customers by preferred category</h3><div id="c_cat"></div></div>
+<div class="card"><h3>Customers by churn risk flag</h3><div id="c_chu"></div></div></div>
+<p class="note">Response rate is almost flat across age, region and category (about 29%), so demographics barely separate customers. Behaviour (spend, recency, email engagement) does. Each chart ignores its own filter so you can still compare the other bars.</p></section>
+
+<section id="p1" class="hide">
+<div class="card mb"><div class="hd"><h3>Segments × priority level: how many customers are in each cell</h3><button class="lnk" id="goT">See these customers →</button></div>
+<div class="wrap"><table class="mx" id="mx"></table></div>
+<p class="note">Number = customers. Percent = share of that segment in the priority level. Click a cell to filter by segment and level, a segment name to filter by segment, or a level name to filter by level.</p></div>
+<div class="grid mb">
+<div class="card"><h3>Share of customers vs share of revenue</h3><div id="c_seg"></div></div>
+<div class="card"><h3>Response rate to last campaign</h3><div id="c_resp" style="--lw:190px"></div></div></div>
+<div class="card wrap"><h3>Segment profile and recommended play (click a row to filter)</h3><table id="segtab"></table></div></section>
+
+<section id="p2" class="hide"><div class="kpis" id="tkpis"></div>
+<div class="card mb"><h3>Customers by priority level (click to filter)</h3><div id="c_tier" style="--lw:130px"></div></div>
+<div class="card wrap"><div class="hd"><h3 id="ttitle"></h3><button id="exp" class="cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg><span id="expt">Export (CSV)</span></button></div><table id="ttab"></table></div>
+<p class="note">Propensity = estimated probability of responding to an email campaign (logistic regression, out-of-fold scores). It ranks customers but does not measure incremental impact: use a control group to measure that. "Not modelled" customers never purchased and carry the group's observed response rate.</p></section>
+</main>
+<script>
+const D=__DATA__;
+const SEG=D.segs,COL=["#2f6fed","#12a37f","#e68a00","#d6455d","#8a63d2","#7b8794"];
+const PLAY={"Champions":"Reward and retain: early access, loyalty perks, cross-sell. Avoid blanket discounts.","Recent Buyers":"Nurture: post-purchase flow, complementary products, second-purchase incentive.","Engaged Responders":"Convert: they open and click but spend modestly. Test offers and category content.","Lapsing Customers":"Win back: reactivation before they become High churn risk, time-limited offer.","Low-Value Occasionals":"Low-cost touch: lower frequency, value-oriented content, avoid heavy discounting.","Never Purchased":"First-purchase welcome offer; test whether they are reachable at all."};
+const $=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString("en-US"),pc=(a,b)=>b?(100*a/b).toFixed(1)+"%":"–",money=n=>"$"+fmt(n);
+// row: 0 id,1 seg,2 tier,3 prop,4 age,5 reg,6 cat,7 churn,8 spent,9 orders,10 recency(-1 none),11 open rate,12 responded
+const R=D.rows;
+const KEYS=["seg","tier","reg","cat","age","churn"];
+const IDX={seg:1,tier:2,age:4,reg:5,cat:6,churn:7};
+const LAB={seg:SEG,tier:D.tiers,reg:D.regs,cat:D.cats,age:D.ages,churn:D.churn};
+const NAME={seg:"Segment",tier:"Priority level",reg:"Region",cat:"Category",age:"Age group",churn:"Churn risk"};
+const sel={seg:null,tier:null,reg:null,cat:null,age:null,churn:null};
+let tab=0,_top=[];
+
+// ---------- filters ----------
+const sub=(ex=[])=>R.filter(r=>KEYS.every(k=>ex.includes(k)||sel[k]===null||r[IDX[k]]===sel[k]));
+const cls=(k,i)=>sel[k]===null?"":(sel[k]===i?"sel":"dim");
+const aria=(k,i)=>`role="button" tabindex="0" aria-pressed="${sel[k]===i}"`;
+$("fr").innerHTML=KEYS.map(k=>`<label>${NAME[k]}<select data-sel="${k}"><option value="">All</option>${LAB[k].map((x,i)=>`<option value="${i}">${x}</option>`).join("")}</select></label>`).join("")+'<button id="rst">Reset all</button>';
+document.querySelectorAll("select").forEach(s=>s.onchange=()=>{sel[s.dataset.sel]=s.value===""?null:+s.value;draw()});
+$("rst").onclick=()=>{KEYS.forEach(k=>sel[k]=null);draw()};
+$("goT").onclick=()=>{tab=2;draw();window.scrollTo(0,0)};
+const TABS=["Customer base","Segments","High-potential targets"];
+$("tabs").innerHTML=TABS.map((t,i)=>`<button data-t="${i}">${t}</button>`).join("");
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=+b.dataset.t;draw()});
+
+// click anywhere on a chart element, row or cell = filter (click again = clear)
+document.addEventListener("click",e=>{
+ const c=e.target.closest("[data-clear]");if(c){sel[c.dataset.clear]=null;draw();return}
+ const x=e.target.closest("[data-cs]");
+ if(x){const s=+x.dataset.cs,t=+x.dataset.ct;if(sel.seg===s&&sel.tier===t){sel.seg=null;sel.tier=null}else{sel.seg=s;sel.tier=t}draw();return}
+ const k=e.target.closest("[data-k]");
+ if(k){const key=k.dataset.k,i=+k.dataset.i;sel[key]=sel[key]===i?null:i;draw()}
+});
+document.addEventListener("keydown",e=>{
+ if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches("[data-k],[data-cs]")){
+  e.preventDefault();const d=e.target.dataset;
+  const q=d.cs!==undefined?`[data-cs="${d.cs}"][data-ct="${d.ct}"]`:`[data-k="${d.k}"][data-i="${d.i}"]`;
+  e.target.click();const n=document.querySelector(q);if(n)n.focus()}
+});
+
+// ---------- helpers ----------
+function rowsH(k,labels,vals,max,textFn,colors){
+ return labels.map((l,i)=>`<div class="row click ${cls(k,i)}" data-k="${k}" data-i="${i}" ${aria(k,i)}><span>${l}</span><div class="tr"><i style="width:${max?100*vals[i]/max:0}%;background:${colors?colors[i]:"var(--ac)"}"></i></div><em>${textFn(i)}</em></div>`).join("")}
+function dimChart(el,k){
+ const f=sub([k]),n=f.length,cnt=LAB[k].map((l,i)=>f.filter(r=>r[IDX[k]]===i).length),m=Math.max(...cnt,1);
+ $(el).innerHTML=rowsH(k,LAB[k],cnt,m,i=>fmt(cnt[i])+" ("+pc(cnt[i],n)+")")}
+function segAgg(f){
+ return SEG.map((s,i)=>{const g=f.filter(r=>r[1]===i),rc=g.filter(r=>r[10]>=0);
+  return{s,i,n:g.length,rv:g.reduce((a,r)=>a+r[8],0),resp:g.reduce((a,r)=>a+r[12],0),open:g.reduce((a,r)=>a+r[11],0),prop:g.reduce((a,r)=>a+r[3],0),ord:g.reduce((a,r)=>a+r[9],0),rec:rc.length?rc.reduce((a,r)=>a+r[10],0)/rc.length:null}})}
+
+// ---------- draw ----------
+function draw(){
+ const f=sub(),n=f.length,rev=f.reduce((s,r)=>s+r[8],0),resp=f.reduce((s,r)=>s+r[12],0),pr=f.reduce((s,r)=>s+r[3],0),hi=f.filter(r=>r[2]===0).length;
+ document.querySelectorAll("section").forEach((s,i)=>s.classList.toggle("hide",i!==tab));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",+b.dataset.t===tab));
+ KEYS.forEach(k=>{document.querySelector(`select[data-sel="${k}"]`).value=sel[k]===null?"":String(sel[k])});
+ const act=KEYS.filter(k=>sel[k]!==null);
+ $("chips").innerHTML=act.length?"Active filters: "+act.map(k=>`<button class="chip" data-clear="${k}" title="Remove this filter">${NAME[k]}: ${LAB[k][sel[k]]} ✕</button>`).join(""):"No filter applied. Click any bar, row or cell to filter everything; click it again to clear.";
+ const K=(v,l)=>`<div class="card k"><b>${v}</b><span>${l}</span></div>`;
+
+ // page 1
+ $("kpis").innerHTML=K(fmt(n),"Customers ("+pc(n,R.length)+" of base)")+K(money(rev),"Lifetime revenue")+K(n?money(rev/n):"–","Avg spend per customer")+K(pc(resp,n),"Responded to last campaign")+K(n?(100*pr/n).toFixed(1)+"%":"–","Avg predicted propensity")+K(pc(hi,n),"In High propensity tier");
+ dimChart("c_age","age");dimChart("c_reg","reg");dimChart("c_cat","cat");dimChart("c_chu","churn");
+
+ // page 2: everything here ignores the segment filter (and the matrix also ignores the level filter) so all bars stay visible
+ const g=sub(["seg"]),gn=g.length,grev=g.reduce((s,r)=>s+r[8],0),sd=segAgg(g);
+ $("c_seg").innerHTML=sd.map(x=>`<div class="blk click ${cls("seg",x.i)}" data-k="seg" data-i="${x.i}" ${aria("seg",x.i)}><div class="l"><span class="dot" style="background:${COL[x.i]}"></span>${x.s}</div>
+ <div class="row"><span>Customers</span><div class="tr"><i style="width:${gn?100*x.n/gn:0}%;background:${COL[x.i]}"></i></div><em>${pc(x.n,gn)}</em></div>
+ <div class="row"><span>Revenue</span><div class="tr"><i style="width:${grev?100*x.rv/grev:0}%;background:${COL[x.i]};opacity:.55"></i></div><em>${pc(x.rv,grev)}</em></div></div>`).join("");
+ $("c_resp").innerHTML=rowsH("seg",SEG,sd.map(x=>x.n?x.resp/x.n:0),1,i=>pc(sd[i].resp,sd[i].n),COL);
+ const mg=sub(["seg","tier"]),M=SEG.map((s,i)=>D.tiers.map((t,j)=>mg.filter(r=>r[1]===i&&r[2]===j).length));
+ $("mx").innerHTML="<tr><th></th>"+D.tiers.map((t,j)=>`<th class="clk ${cls("tier",j)}" data-k="tier" data-i="${j}" ${aria("tier",j)}>${t}</th>`).join("")+"<th>Total</th></tr>"+
+  SEG.map((s,i)=>{const tot=M[i].reduce((a,b)=>a+b,0);
+   return `<tr><th class="rh clk ${cls("seg",i)}" data-k="seg" data-i="${i}" ${aria("seg",i)}><span class="dot" style="background:${COL[i]}"></span>${s}</th>`+
+   M[i].map((v,j)=>{const p=tot?v/tot:0,on=sel.seg===i&&sel.tier===j;
+    return `<td class="cell ${on?"sel":""}" data-cs="${i}" data-ct="${j}" role="button" tabindex="0" aria-pressed="${on}" style="background:rgba(var(--acrgb),${(.05+.6*p).toFixed(2)})"><b>${fmt(v)}</b><small>${tot?(100*p).toFixed(0)+"%":"–"}</small></td>`}).join("")+`<td class="tot">${fmt(tot)}</td></tr>`}).join("");
+ $("segtab").innerHTML="<tr><th>Segment</th><th class='n'>Customers</th><th class='n'>% revenue</th><th class='n'>Avg days since purchase</th><th class='n'>Avg orders</th><th class='n'>Avg open rate</th><th class='n'>Response</th><th class='n'>Avg propensity</th><th>Recommended play</th></tr>"+
+  sd.map(x=>`<tr class="click ${sel.seg===x.i?"sel":""}" data-k="seg" data-i="${x.i}" ${aria("seg",x.i)}><td><span class="dot" style="background:${COL[x.i]}"></span>${x.s}</td><td class="n">${fmt(x.n)}</td><td class="n">${pc(x.rv,grev)}</td><td class="n">${x.rec===null?"–":fmt(x.rec)}</td><td class="n">${x.n?(x.ord/x.n).toFixed(1):"–"}</td><td class="n">${x.n?pc(x.open,x.n):"–"}</td><td class="n">${pc(x.resp,x.n)}</td><td class="n">${x.n?pc(x.prop,x.n):"–"}</td><td class="w">${PLAY[x.s]}</td></tr>`).join("");
+
+ // page 3
+ const top=f.slice().sort((a,b)=>b[3]-a[3]);_top=top;
+ const t5=top.slice(0,Math.min(n,500));
+ $("tkpis").innerHTML=K(fmt(n),"Customers in current filter")+K(fmt(hi),"High priority customers")+K(pc(f.filter(r=>r[2]===1).length,n),"Medium priority share")+K(n?pc(resp,n):"–","Responded to last campaign")+K(n?money(t5.reduce((s,r)=>s+r[8],0)/t5.length):"–","Avg spend, top 500 by score");
+ const tg=sub(["tier"]),tc=D.tiers.map((t,j)=>tg.filter(r=>r[2]===j).length);
+ $("c_tier").innerHTML=rowsH("tier",D.tiers,tc,Math.max(...tc,1),j=>fmt(tc[j])+" ("+pc(tc[j],tg.length)+")",["#17202e","#5e6a7d","#a39d8f","#c9c3b5"]);
+ $("ttitle").textContent="Top 100 customers by propensity (of "+fmt(n)+" matching the filters)";
+ $("expt").textContent="Export "+fmt(n)+" customers (CSV)";$("exp").disabled=!n;
+ $("ttab").innerHTML=n?"<tr><th>Customer</th><th>Segment</th><th>Priority</th><th class='n'>Propensity</th><th class='n'>Total spent</th><th class='n'>Orders</th><th class='n'>Days since purchase</th><th class='n'>Open rate</th></tr>"+
+  top.slice(0,100).map(r=>`<tr><td>${r[0]}</td><td><span class="dot" style="background:${COL[r[1]]}"></span>${SEG[r[1]]}</td><td><span class="pill">${D.tiers[r[2]]}</span></td><td class="n">${(100*r[3]).toFixed(1)}%</td><td class="n">${money(r[8])}</td><td class="n">${r[9]}</td><td class="n">${r[10]<0?"–":r[10]}</td><td class="n">${(100*r[11]).toFixed(0)}%</td></tr>`).join(""):"<tr><td>No customers match the current filters.</td></tr>";
+}
+$("exp").onclick=()=>{const h="customer_id,segment,priority_level,propensity,total_spent,orders,days_since_purchase,open_rate\n",b=_top.map(r=>[r[0],SEG[r[1]],D.tiers[r[2]],r[3].toFixed(4),r[8],r[9],r[10]<0?"":r[10],r[11].toFixed(3)].join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h+b],{type:"text/csv"}));a.download="campaign_target_list.csv";a.click()};
+draw();
+</script></body></html>
