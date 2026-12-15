@@ -1,0 +1,15 @@
+# Tabelas geradas pelos notebooks e pelo script (recriadas a cada execução)
+outputs/
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# Sistema
+.DS_Store
+Thumbs.db
+~$*
